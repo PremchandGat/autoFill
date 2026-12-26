@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice form: scholarship application</title>
+<!-- Practice page for the extension. Sends nothing anywhere. -->
+<style>
+  body { font: 15px/1.45 system-ui, "Noto Sans Devanagari", sans-serif; margin: 0; background: #f3f5f8; color: #1b2430; }
+  header { position: sticky; top: 0; z-index: 2; background: #123a5e; color: #fff; padding: 10px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; flex: 1 1 300px; }
+  header button { font: inherit; padding: 4px 12px; }
+  .demo { background: #fff3cd; padding: 8px 20px; }
+  form { max-width: 1100px; margin: 0 auto; padding: 16px 20px 60px; }
+  fieldset { background: #fff; border: 1px solid #d4dae2; border-radius: 6px; margin: 0 0 16px; padding: 12px 16px 16px; }
+  legend { font-weight: 600; padding: 0 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 16px; }
+  .f > label, .f > .lab { display: block; font-size: 13px; margin-bottom: 3px; }
+  input:not([type=radio]):not([type=checkbox]), select, textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 5px 7px; border: 1px solid #97a3b2; border-radius: 4px; background: #fff; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 760px; }
+  th, td { border: 1px solid #d4dae2; padding: 4px 6px; text-align: left; font-size: 14px; }
+  th { background: #eef2f6; }
+  .cap { font: 700 22px monospace; letter-spacing: 6px; background: #e3e7ec; padding: 4px 12px; display: inline-block; margin-bottom: 4px; }
+  #out table { min-width: 0; }
+</style>
+</head>
+<body>
+<header><h1>छात्रवृत्ति आवेदन / Scholarship Application</h1><span id="count"></span><button type="button" id="clear">Clear all</button></header>
+<div class="demo"><strong>Practice page.</strong> Not a real portal. Nothing you enter is sent or saved.</div>
+<form id="form" autocomplete="off"></form>
+<script>
+const DIST = { Jaipur: ['Chomu', 'Sanganer', 'Amber', 'Phulera'], Ajmer: ['Kishangarh', 'Beawar', 'Pushkar'], Jodhpur: ['Bilara', 'Osian', 'Phalodi'], Kota: ['Ladpura', 'Sangod', 'Digod'], Sikar: ['Neem Ka Thana', 'Sri Madhopur', 'Fatehpur'] };
+const YEARS = Array.from({ length: 20 }, (_, i) => String(2026 - i));
+const GRADES = ['A+', 'A', 'B', 'C', 'D', 'E'];
+const DIV = ['First Division', 'Second Division', 'Third Division'];
+// [name, label, type or list of options]
+const address = (p) => [[p + 'House', 'मकान नं. / House No.'], [p + 'Street', 'गली / Street or Mohalla'], [p + 'Village', 'गाँव/शहर / Village or City'], [p + 'Post', 'डाकघर / Post Office'], [p + 'District', 'जिला / District', Object.keys(DIST)], [p + 'Tehsil', 'तहसील / Tehsil', []], [p + 'State', 'राज्य / State', ['Rajasthan', 'Gujarat', 'Haryana', 'Madhya Pradesh', 'Uttar Pradesh']], [p + 'Pin', 'पिन कोड / PIN Code']];
+const exam = (p, n) => [[p + 'Board', `${n} Board`], [p + 'School', `${n} School Name`], [p + 'SchoolCode', `${n} School Code`], [p + 'CentreCode', `${n} Centre Code`], [p + 'Year', `${n} Year of Passing`, YEARS], [p + 'Roll', `${n} Roll No.`], [p + 'Enrol', `${n} Enrolment No.`], [p + 'Cert', `${n} Certificate No.`], [p + 'Serial', `${n} Marksheet Serial No.`], [p + 'IssueDate', `${n} Result Date (DD/MM/YYYY)`]];
+const total = (p, n) => [[p + 'GrandTotal', `${n} Total Marks Obtained`, 'number'], [p + 'MaxTotal', `${n} Total Maximum Marks`, 'number'], [p + 'Words', `${n} Total Marks in Words`], [p + 'Percent', `${n} Percentage`], [p + 'Division', `${n} Division`, DIV], [p + 'Result', `${n} Result`, ['Pass', 'Fail', 'Supplementary']]];
+const cert = (p, n) => [[p + 'No', `${n} Certificate No.`], [p + 'Date', `${n} Certificate Issue Date`, 'date'], [p + 'By', `${n} Certificate Issuing Authority`]];
+const COLS = [['Max', 'Maximum Marks'], ['Min', 'Minimum Marks'], ['Theory', 'Theory'], ['Practical', 'Practical / Sessional'], ['Obt', 'Marks Obtained'], ['Grade', 'Grade']];
+
+const PAGE = [
+  ['1. आवेदक का विवरण / Applicant Details', [['nameEn', 'आवेदक का नाम (अंग्रेजी में) / Applicant Name (English)'], ['nameHi', 'आवेदक का नाम (हिंदी में) / Applicant Name (Hindi)'], ['dob', 'जन्म तिथि / Date of Birth (DD/MM/YYYY)'], ['gender', 'लिंग / Gender', 'radio', ['Male', 'Female', 'Other']], ['category', 'वर्ग / Category', ['General', 'OBC', 'SC', 'ST', 'EWS', 'MBC']], ['caste', 'जाति / Caste'], ['religion', 'धर्म / Religion', ['Hindu', 'Muslim', 'Sikh', 'Jain', 'Christian', 'Buddhist', 'Other']], ['marital', 'वैवाहिक स्थिति / Marital Status', ['Unmarried', 'Married', 'Widowed', 'Divorced']], ['nationality', 'राष्ट्रीयता / Nationality'], ['blood', 'Blood Group', ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-']], ['mark', 'पहचान चिन्ह / Identification Mark']]],
+  ['2. परिवार / Family Details', [['fatherEn', 'पिता का नाम (अंग्रेजी) / Father\'s Name (English)'], ['fatherHi', 'पिता का नाम (हिंदी) / Father\'s Name (Hindi)'], ['motherEn', 'माता का नाम (अंग्रेजी) / Mother\'s Name (English)'], ['motherHi', 'माता का नाम (हिंदी) / Mother\'s Name (Hindi)'], ['guardian', 'अभिभावक / Guardian Name'], ['fatherJob', 'Father\'s Occupation'], ['income', 'वार्षिक आय / Annual Family Income', 'number'], ['members', 'Number of Family Members', 'number']]],
+  ['3. संपर्क और पहचान / Contact and Identity', [['mobile', 'मोबाइल नंबर / Mobile No.', 'tel'], ['email', 'ईमेल / Email', 'email'], ['aadhaar', 'आधार संख्या / Aadhaar No.'], ['janAadhaar', 'जन आधार संख्या / Jan Aadhaar No.'], ['pan', 'PAN No.'], ['voter', 'Voter ID No.'], ['ration', 'राशन कार्ड / Ration Card No.'], ['licence', 'Driving Licence No.']]],
+  ['4. स्थायी पता / Permanent Address', address('perm')],
+  ['5. पत्राचार का पता / Correspondence Address', address('corr')],
+  ['6. कक्षा 10 / Class 10 Details', exam('x', '10th'), ['x', ['Hindi', 'English', 'Mathematics', 'Science', 'Social Science', 'Sanskrit']], total('x', '10th')],
+  ['7. कक्षा 12 / Class 12 Details', exam('xii', '12th'), ['xii', ['Hindi', 'English', 'Physics', 'Chemistry', 'Mathematics', 'Biology']], total('xii', '12th')],
+  ['8. वर्तमान पाठ्यक्रम / Current Course', [['course', 'Course Name'], ['college', 'College Name'], ['university', 'University Name'], ['admDate', 'Date of Admission', 'date'], ['courseYear', 'Year of Study', ['1st Year', '2nd Year', '3rd Year', '4th Year']], ['courseEnrol', 'University Enrolment No.'], ['fee', 'Annual Course Fee', 'number'], ['feeReceipt', 'Fee Receipt No.']]],
+  ['9. बैंक / Bank Details', [['holder', 'Account Holder Name'], ['bank', 'बैंक का नाम / Bank Name'], ['branch', 'शाखा / Branch Name'], ['account', 'खाता संख्या / Bank Account No.'], ['ifsc', 'IFSC Code'], ['micr', 'MICR Code'], ['accType', 'Account Type', 'radio', ['Savings', 'Current']], ['openDate', 'Account Opening Date', 'date']]],
+  ['10. प्रमाण पत्र / Certificates', [...cert('casteCert', 'Caste'), ...cert('incomeCert', 'Income'), ...cert('domicileCert', 'Domicile (मूल निवास)')]],
+  ['11. दस्तावेज़ / Upload Documents', [['upPhoto', 'Photo (JPG, 20-100 KB, 200 x 230 px)', 'file', 'image/jpeg'], ['upSign', 'Signature (JPG, 10-50 KB)', 'file', 'image/jpeg'], ['upMark10', '10th Marksheet (PDF, max 300 KB)', 'file', 'application/pdf'], ['upMark12', '12th Marksheet (PDF, max 300 KB)', 'file', 'application/pdf']]],
+  ['12. अन्य / Other', [['hobby', 'Achievements or Awards'], ['remarks', 'टिप्पणी / Remarks', 'textarea']]],
+];
+
+const h = (tag, attrs = {}, ...kids) => { const n = Object.assign(document.createElement(tag), attrs); n.append(...kids); return n; };
+const select = (name, opts) => h('select', { name, id: name }, h('option', { value: '' }, '-- Select --'), ...opts.map((o) => h('option', { value: o }, o)));
+function field([name, label, type = 'text', extra]) {
+  if (type === 'radio') return h('div', { className: 'f' }, h('span', { className: 'lab' }, label), h('div', {}, ...extra.map((o, i) => h('label', { style: 'margin-right:12px' }, h('input', { type, name, id: name + i, value: o }), ' ' + o))));
+  const el = Array.isArray(type) ? select(name, type) : type === 'textarea' ? h('textarea', { name, id: name, rows: 2 }) : h('input', { type, name, id: name, accept: extra || '' });
+  return h('div', { className: 'f' }, h('label', { htmlFor: name }, label), el);
+}
+const grid = (list) => h('div', { className: 'grid' }, ...list.map(field));
+function marks([p, subjects]) {
+  const row = (s, i) => h('tr', {}, h('td', {}, s), ...COLS.map(([c, title]) => {
+    const name = `${p}Sub${i + 1}${c}`;
+    const el = c === 'Grade' ? select(name, GRADES) : h('input', { type: 'number', name, id: name });
+    el.setAttribute('aria-label', `${s} ${title}`);
+    return h('td', {}, el);
+  }));
+  return h('div', { className: 'scroll', style: 'margin:14px 0' }, h('table', {}, h('tr', {}, h('th', {}, 'विषय / Subject'), ...COLS.map((c) => h('th', {}, c[1]))), ...subjects.map(row)));
+}
+const form = document.getElementById('form');
+for (const [title, first, table, last] of PAGE) form.append(h('fieldset', {}, h('legend', {}, title), grid(first), ...(table ? [marks(table), grid(last)] : [])));
+form.append(h('fieldset', {}, h('legend', {}, '13. घोषणा / Declaration'),
+  h('div', { className: 'f', style: 'max-width:260px' }, h('span', { className: 'cap' }, 'K7P2X'), h('label', { htmlFor: 'txtCaptcha' }, 'Enter captcha'), h('input', { name: 'txtCaptcha', id: 'txtCaptcha' })),
+  h('p', {}, h('label', {}, h('input', { type: 'checkbox', name: 'chkDeclare' }), ' I hereby declare that the details above are correct.')),
+  h('button', { type: 'submit' }, 'Check my entries')), h('div', { id: 'out' }));
+
+for (const p of ['perm', 'corr']) form.elements[p + 'District'].addEventListener('change', (e) => { // tehsils load a moment later, as on real portals
+  const t = form.elements[p + 'Tehsil'];
+  t.replaceChildren(h('option', { value: '' }, 'Loading…'));
+  setTimeout(() => t.replaceChildren(h('option', { value: '' }, '-- Select --'), ...(DIST[e.target.value] || []).map((x) => h('option', { value: x }, x))), 500);
+});
+const names = [...new Set([...form.elements].map((e) => e.name).filter(Boolean))];
+const value = (n) => { const e = form.elements[n]; return e.type === 'file' ? e.files[0]?.name || '' : e.type === 'checkbox' ? (e.checked ? 'Yes' : '') : e.value; };
+const count = () => { document.getElementById('count').textContent = `${names.filter(value).length} of ${names.length} filled`; };
+form.addEventListener('input', count); form.addEventListener('change', count);
+document.getElementById('clear').onclick = () => { form.reset(); document.getElementById('out').replaceChildren(); count(); };
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const out = document.getElementById('out');
+  out.replaceChildren(h('fieldset', {}, h('legend', {}, 'What was entered'), h('table', {}, ...names.filter(value).map((n) => {
+    const f = form.elements[n], el = f.length && !f.options ? f[0] : f;
+    const label = el.getAttribute('aria-label') || el.closest('.f')?.querySelector('label,.lab').textContent || n;
+    return h('tr', {}, h('td', {}, n === 'chkDeclare' ? 'Declaration' : label), h('td', {}, value(n)));
+  }))));
+  out.scrollIntoView({ behavior: 'smooth' });
+});
+count();
+</script>
+</body>
+</html>

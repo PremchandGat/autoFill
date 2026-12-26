@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Test portal: Income certificate (आय प्रमाण पत्र) - 3 steps</title>
+<style>
+  body { font-family: sans-serif; max-width: 860px; margin: 24px auto; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 6px; border: 1px solid #ddd; }
+  .step { display: none; } .step.active { display: block; }
+  .hint { color: #666; font-size: 12px; }
+</style>
+</head>
+<body>
+<!--
+  A local test page that behaves like a typical government portal form:
+  table layouts, Hindi + English labels, ASP.NET style names, radio groups,
+  dependent dropdowns that load after a delay, a captcha next to an image,
+  a declaration checkbox, a file upload, and 3 steps shown one at a time.
+  Open it with the extension loaded and use the side panel to fill it.
+-->
+<h2>आय प्रमाण पत्र हेतु आवेदन / Application for Income Certificate</h2>
+<div class="hint">Step <span id="stepno">1</span> of 3</div>
+<form id="aspnetForm" onsubmit="event.preventDefault(); done();">
+  <div class="step active" id="s1">
+    <h3>आवेदक का विवरण / Applicant Details</h3>
+    <table>
+      <tr><td>आवेदक का नाम (अंग्रेजी में) / Applicant Name (English) <span style="color:red">*</span></td>
+          <td><input name="ctl00$MainContent$txtApplicantNameEn" id="txtApplicantNameEn" required></td></tr>
+      <tr><td>आवेदक का नाम (हिंदी में)</td>
+          <td><input name="ctl00$MainContent$txtApplicantNameHi" id="txtApplicantNameHi"></td></tr>
+      <tr><td>पिता का नाम / Father's Name</td><td><input name="ctl00$MainContent$txtFatherName"></td></tr>
+      <tr><td>माता का नाम / Mother's Name</td><td><input name="ctl00$MainContent$txtMotherName"></td></tr>
+      <tr><td>जन्म तिथि / Date of Birth (DD/MM/YYYY)</td><td><input name="ctl00$MainContent$txtDOB" placeholder="DD/MM/YYYY" maxlength="10"></td></tr>
+      <tr><td>लिंग / Gender</td><td>
+        <input type="radio" name="gender" value="M" id="gM"><label for="gM">पुरुष / Male</label>
+        <input type="radio" name="gender" value="F" id="gF"><label for="gF">महिला / Female</label>
+        <input type="radio" name="gender" value="T" id="gT"><label for="gT">अन्य / Other</label>
+      </td></tr>
+      <tr><td>मोबाइल नंबर / Mobile No.</td><td><input name="ctl00$MainContent$txtMobile" maxlength="10"></td></tr>
+      <tr><td>जन आधार संख्या / Jan Aadhaar No.</td><td><input name="ctl00$MainContent$txtJanAadhaar"></td></tr>
+      <tr><td>आधार संख्या / Aadhaar No.</td><td><input name="ctl00$MainContent$txtAadhaar" maxlength="12"></td></tr>
+    </table>
+    <button type="button" onclick="go(2)">Next / आगे</button>
+  </div>
+
+  <div class="step" id="s2">
+    <h3>पता / Address</h3>
+    <div class="form-group"><label>मकान नंबर / House No.</label><input name="house"></div>
+    <div class="form-group"><label>गांव / शहर (Village / City)</label><input name="village"></div>
+    <div class="form-group"><label for="ddlDistrict">जिला / District</label>
+      <select id="ddlDistrict" name="ddlDistrict" onchange="loadTehsils()">
+        <option value="">--Select--</option>
+        <option value="101">AJMER / अजमेर</option>
+        <option value="102">ALWAR / अलवर</option>
+        <option value="110">JAIPUR / जयपुर</option>
+        <option value="125">JODHPUR / जोधपुर</option>
+      </select></div>
+    <div class="form-group"><label for="ddlTehsil">तहसील / Tehsil</label>
+      <select id="ddlTehsil" name="ddlTehsil"><option value="">--Select--</option></select></div>
+    <div class="form-group"><label>पिन कोड / PIN Code</label><input name="pincode" maxlength="6"></div>
+    <button type="button" onclick="go(1)">Back</button>
+    <button type="button" onclick="go(3)">Next / आगे</button>
+  </div>
+
+  <div class="step" id="s3">
+    <h3>आय विवरण एवं दस्तावेज / Income and Documents</h3>
+    <div><label>वार्षिक आय / Annual Income (Rs.)</label> <input name="annualIncome" type="number"></div>
+    <div><label>व्यवसाय / Occupation</label>
+      <select name="occupation"><option value="">Select</option><option>Farmer</option><option>Labour</option><option>Private Job</option><option>Government Job</option><option>Business</option></select></div>
+    <div><label>आवेदक का फोटो / Applicant Photo</label> <input type="file" name="photo" accept=".jpg,.jpeg"> <small>(Size 20 KB to 100 KB, 200 x 230 px)</small></div>
+    <div><img id="imgCaptcha" alt="captcha" width="120" height="40"> <input name="txtCaptcha" placeholder="Enter captcha"></div>
+    <div><input type="checkbox" id="chkDeclare" name="chkDeclare"><label for="chkDeclare">मैं घोषणा करता हूँ कि दी गई जानकारी सत्य है / I hereby declare that the information is true</label></div>
+    <button type="button" onclick="go(2)">Back</button>
+    <button type="submit">Submit</button>
+  </div>
+</form>
+<div id="result"></div>
+<script>
+  const tehsils = { '101': ['Ajmer', 'Kishangarh', 'Beawar'], '102': ['Alwar', 'Behror'], '110': ['Sanganer', 'Amer', 'Chomu', 'Phagi'], '125': ['Jodhpur', 'Phalodi'] };
+  function go(n) {
+    document.querySelectorAll('.step').forEach((s) => s.classList.remove('active'));
+    document.getElementById('s' + n).classList.add('active');
+    document.getElementById('stepno').textContent = n;
+  }
+  function loadTehsils() {
+    const d = document.getElementById('ddlDistrict').value;
+    const t = document.getElementById('ddlTehsil');
+    t.innerHTML = '<option value="">--Loading--</option>';
+    setTimeout(() => {
+      t.innerHTML = '<option value="">--Select--</option>' + (tehsils[d] || []).map((x, i) => `<option value="${d}${i}">${x}</option>`).join('');
+    }, 700);
+  }
+  function done() {
+    document.getElementById('aspnetForm').style.display = 'none';
+    document.getElementById('result').innerHTML = '<h3>Application submitted</h3><p>Your Application No. is: RJ/INC/2026/004512</p>';
+  }
+</script>
+</body>
+</html>

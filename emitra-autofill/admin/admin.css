@@ -1,0 +1,49 @@
+:root { color-scheme: light; --page: #f5f6f7; --card: #ffffff; --ink: #191919; --muted: #666666; --line: #e1e3e6; --blue: #257de0; --on-blue: #ffffff; --bad: #b3261e; --badbg: #fdecea; --good: #0b6b1d; }
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --page: #101010; --card: #191919; --ink: #efefef; --muted: #9c9c9c; --line: #303030; --blue: #338ced; --on-blue: #06121f; --bad: #ff9d95; --badbg: #3a1a18; --good: #6fd583; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.5 system-ui, "Noto Sans Devanagari", sans-serif; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 12px 24px; background: var(--card); border-bottom: 1px solid var(--line); }
+header #who { margin-left: auto; }
+nav { display: flex; gap: 4px; }
+nav button { border: 0; background: none; color: var(--muted); }
+nav button.on { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px var(--blue); border-radius: 0; }
+main { max-width: 1160px; margin: 0 auto; padding: 24px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.narrow { max-width: 380px; width: 100%; margin: 48px auto; }
+h2 { font-size: 16px; margin: 0 0 12px; }
+h3 { font-size: 14px; margin: 20px 0 8px; }
+p { margin: 0 0 12px; }
+.muted { color: var(--muted); font-weight: 400; }
+.small { font-size: 12.5px; }
+.row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.grow { flex: 1 1 160px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.tile b { display: block; font-size: 28px; font-weight: 600; line-height: 1.3; }
+button, input, select { font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 6px; background: var(--card); padding: 7px 12px; min-height: 36px; }
+button { cursor: pointer; }
+button.primary { background: var(--blue); border-color: var(--blue); color: var(--on-blue); font-weight: 600; }
+button.link { border: 0; background: none; padding: 0; min-height: 0; color: var(--blue); text-decoration: underline; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+label { display: grid; gap: 4px; }
+label > input, label > select { width: 100%; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 12px; align-items: end; }
+.notice { border-radius: 6px; padding: 10px 12px; background: var(--badbg); color: var(--bad); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.open > td { border-bottom: 0; }
+.tag { display: inline-block; border: 1px solid var(--line); border-radius: 99px; padding: 0 8px; font-size: 12px; white-space: nowrap; }
+.plot { height: 180px; display: flex; align-items: end; justify-content: center; gap: 2px; border-bottom: 1px solid var(--line); border-top: 1px dashed var(--line); }
+.bar { flex: 1 1 0; height: 100%; display: flex; align-items: end; justify-content: center; }
+.bar i { display: block; width: 100%; max-width: 24px; background: var(--blue); border-radius: 4px 4px 0 0; }
+.bar:hover i, .bar:focus-visible i { opacity: .75; }
+.axis { display: flex; justify-content: space-between; padding-top: 4px; }
+#tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--card); padding: 6px 10px; border-radius: 6px; font-size: 12.5px; white-space: pre; z-index: 5; }
+#toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 10px 16px; border-radius: 6px; max-width: 90vw; }
+@media (max-width: 600px) { main { padding: 12px; } header { padding: 12px; } }

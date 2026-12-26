@@ -1,0 +1,8 @@
+{
+  "confirmation": "{{ .Token }} is your verification code",
+  "recovery": "{{ .Token }} is your password reset code",
+  "magic_link": "{{ .Token }} is your sign-in code",
+  "email_change": "{{ .Token }} is your code to change your email",
+  "invite": "You've been invited",
+  "reauthentication": "{{ .Token }} is your verification code"
+}

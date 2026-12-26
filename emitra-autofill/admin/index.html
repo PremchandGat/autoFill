@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://iyttgillvcfhurjjjeps.supabase.co; form-action 'none'; base-uri 'none'">
+  <title>e-Mitra Autofill: super admin</title>
+  <link rel="stylesheet" href="admin.css">
+  <script defer src="supabase.umd.js"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body>
+  <header>
+    <strong>e-Mitra Autofill <span class="muted">Super admin</span></strong>
+    <nav hidden><button data-tab="overview">Overview</button><button data-tab="shops">Shops</button><button data-tab="ai">AI and prices</button></nav>
+    <span id="who" class="muted"></span>
+  </header>
+  <main id="view"></main>
+  <div id="toast" role="status" hidden></div>
+  <div id="tip" role="tooltip" hidden></div>
+</body>
+</html>

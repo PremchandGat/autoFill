@@ -1,0 +1,13 @@
+# Supabase CLI settings for this project's functions. verify_jwt is off because
+# each function checks the caller itself (works with old and new API keys).
+[functions.emitra-ai]
+verify_jwt = false
+
+[functions.emitra-admin]
+verify_jwt = false
+
+[functions.emitra-billing]
+verify_jwt = false
+
+[functions.emitra-cleanup]
+verify_jwt = false

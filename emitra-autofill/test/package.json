@@ -1,0 +1,17 @@
+{
+  "name": "emitra-autofill-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node unit/content.test.mjs && node unit/files.test.mjs && node unit/react.test.mjs && node unit/panel.smoke.mjs && node unit/account.smoke.mjs && node unit/admin.smoke.mjs && node unit/ai.test.mjs && node unit/sql.test.mjs",
+    "sync": "cp ../extension/lib/prompts.js ../extension/lib/profile-keys.js ../extension/lib/mask.js ../supabase/functions/_shared/ && cp ../extension/vendor/supabase.umd.js ../admin/"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "1.24.0",
+    "@electric-sql/pglite": "^0.6.4",
+    "fake-indexeddb": "^6.2.9",
+    "jsdom": "^31.3.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

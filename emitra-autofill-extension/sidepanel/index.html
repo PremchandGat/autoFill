@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>e-Mitra Autofill</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../vendor/pdfjs/textlayer.css">
+  <script src="../vendor/supabase.umd.js"></script>
+  <script src="../vendor/mammoth.browser.min.js"></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">e-Mitra Autofill</div>
+    <div id="who" class="who muted small"></div>
+  </header>
+  <div id="customer-bar" class="customer-bar"></div>
+  <nav class="tabs" role="tablist">
+    <button data-tab="customer">Customer</button>
+    <button data-tab="fill">Fill form</button>
+    <button data-tab="history">History</button>
+    <button data-tab="tools">Tools</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+  <main id="view"></main>
+  <div id="toast" class="toast" hidden></div>
+</body>
+</html>
